@@ -44,6 +44,10 @@ mvn -pl task2-lottery-service spring-boot:run
 - **Seeded Demo Activity**: ID `1` (`Amway 2026 週年慶幸運轉盤`, 3 prizes totaling 50% + 50% 銘謝惠顧, max 5 draws per user).
 
 ### 3. Production Multi-Environment Deployment (`prod` Profile)
+> **Security Notice (OWASP A02 / A05)**:
+> - Demo accounts (`admin` / `user1`) and seeded sample data in `DataInitializer` are strictly restricted to `@Profile("dev")` and are **never loaded in `prod`**.
+> - In `prod` (`application-prod.yml`), both `JWT_SECRET` and `DB_PASSWORD` have **no fallback defaults** — the service fails fast on startup if either environment variable is omitted.
+
 All DataSource, HikariCP pool, JWT, and CORS settings are externalized via environment variables (see `.env.example`):
 ```bash
 export SPRING_PROFILES_ACTIVE=prod

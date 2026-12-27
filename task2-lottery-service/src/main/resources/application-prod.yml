@@ -11,3 +11,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:validate}
+
+app:
+  security:
+    # Fail fast in prod if JWT_SECRET is not explicitly injected via environment variable
+    jwt-secret: ${JWT_SECRET}
