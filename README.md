@@ -30,7 +30,7 @@ mvn verify
 ```
 Expected result:
 - `task1-calculator`: 13/13 JUnit 5 tests pass, JaCoCo Line ≥ 80% & Branch ≥ 75% met.
-- `task2-lottery-service`: 8/8 tests pass (including **100,000-trial Monte Carlo distribution**, **50-thread anti-overselling**, **20-thread single-user quota race**, **Idempotency-Key replay**, and **JWT/RBAC/CORS**), JaCoCo Line ≥ 80% & Branch ≥ 75% met.
+- `task2-lottery-service`: 12/12 tests pass (including **100,000-trial Monte Carlo distribution**, **50-thread anti-overselling**, **20-thread single-user quota race**, **10-thread concurrent `Idempotency-Key` race**, **zero-orphan-quota 404 guard**, and **JWT/RBAC/CORS**), JaCoCo Line ≥ 80% & Branch ≥ 75% met.
 
 ### 2. Run Task 2 Locally (Zero-Install `dev` Profile with H2)
 ```bash
