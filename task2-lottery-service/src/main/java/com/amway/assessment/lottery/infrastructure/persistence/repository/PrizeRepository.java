@@ -15,13 +15,13 @@ public interface PrizeRepository extends JpaRepository<PrizeEntity, Long> {
     void deleteByActivityId(Long activityId);
 
     /**
-     * Atomic conditional stock deduction to prevent over-drawing across horizontal instances.
+     * Atomic conditional stock deduction to prevent over-drawing across horizontal
+     * instances.
      *
      * @return 1 if stock was decremented, 0 if stock was already depleted
      */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE PrizeEntity p SET p.remainingStock = p.remainingStock - 1 " +
-           "WHERE p.id = :prizeId AND p.remainingStock > 0")
+            "WHERE p.id = :prizeId AND p.remainingStock > 0")
     int decrementStockAtomically(@Param("prizeId") Long prizeId);
 }
-

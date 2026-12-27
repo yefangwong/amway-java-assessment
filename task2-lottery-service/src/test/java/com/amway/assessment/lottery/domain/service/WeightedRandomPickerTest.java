@@ -45,7 +45,8 @@ class WeightedRandomPickerTest {
     void shouldFallbackToNoPrizeWhenStockIsZero() {
         WeightedRandomPicker picker = new WeightedRandomPicker();
         List<PrizeCandidate> depleted = List.of(
-                new PrizeCandidate(1L, "Empty Prize", 0, 10_000)
+                new PrizeCandidate(1L, "Zero Weight Prize", 10, 0),
+                new PrizeCandidate(2L, "Empty Prize", 0, 10_000)
         );
         assertEquals(Optional.empty(), picker.pick(depleted));
         assertEquals(Optional.empty(), picker.pick(List.of()));
@@ -60,6 +61,7 @@ class WeightedRandomPickerTest {
 
         assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(List.of()));
         assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(null));
+        assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(java.util.Arrays.asList(1000, null)));
         assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(List.of(-1)));
         assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(List.of(10_001)));
         assertThrows(InvalidConfigException.class, () -> WeightedRandomPicker.validateAndSumBps(List.of(6000, 4001)));

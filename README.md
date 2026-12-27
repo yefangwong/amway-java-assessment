@@ -2,6 +2,8 @@
 
 A Maven multi-module Java 17 project implementing both assessment tasks with clean object-oriented design, Pure Java DDD, Lightweight CQRS, high-concurrency transaction safety, and OWASP security best practices.
 
+> 📐 **Architecture & Requirements Traceability (`SA / SD`)**: See [docs/DESIGN_TRACEABILITY.md](./docs/DESIGN_TRACEABILITY.md) for ADRs (`ADR-CALC-01/02`, `ADR-LOT-01`), full spec-to-code traceability matrix, Mermaid sequence diagram, and ERD.
+
 ---
 
 ## Project Structure

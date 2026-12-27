@@ -66,6 +66,11 @@ public class DrawLotteryCommandService {
     public DrawResponse execute(Long userId, Long activityId, int drawCount, String rawIdempotencyKey) {
         String idempotencyKey = normalizeKey(rawIdempotencyKey);
 
+        // Fail fast before creating quota rows to avoid orphan quota records for non-existent activities
+        if (!activityRepository.existsById(activityId)) {
+            throw new ResourceNotFoundException("Lottery activity not found: " + activityId);
+        }
+
         // Pre-create quota row outside the draw transaction to avoid HikariCP nested-connection starvation
         quotaRowInitializer.ensureExists(activityId, userId);
 
@@ -75,6 +80,9 @@ public class DrawLotteryCommandService {
     private DrawResponse executeInTransaction(Long userId, Long activityId, int drawCount, String idempotencyKey) {
         LotteryActivityEntity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lottery activity not found: " + activityId));
+
+        // Acquire per-user row lock first so concurrent double-clicks with the same Idempotency-Key serialize safely
+        quotaRepository.findByActivityIdAndUserIdForUpdate(activityId, userId);
 
         if (idempotencyKey != null) {
             List<DrawRecordEntity> existing = drawRecordRepository

@@ -164,4 +164,65 @@ class LotteryConcurrencyIntegrationTest {
         assertEquals(1, replay.remainingDraws());
         assertEquals(0, prizeRepository.findById(prize.getId()).orElseThrow().getRemainingStock());
     }
+
+    @Test
+    @DisplayName("Drawing on a non-existent activity throws 404 without creating orphan quota rows")
+    void shouldNotCreateOrphanQuotaForNonExistentActivity() {
+        long missingActivityId = 999_999L;
+        long userId = 77_777L;
+
+        assertThrows(com.amway.assessment.lottery.domain.exception.ResourceNotFoundException.class,
+                () -> drawCommandService.execute(userId, missingActivityId, 1, "orphan-check-key"));
+        assertTrue(quotaRepository.findByActivityIdAndUserId(missingActivityId, userId).isEmpty(),
+                "No quota row should be created for a non-existent activity");
+    }
+
+    @Test
+    @DisplayName("10 concurrent double-click requests with identical Idempotency-Key execute only once")
+    void shouldSerializeConcurrentSameIdempotencyKeyRequests() throws Exception {
+        Instant now = Instant.now();
+        LotteryActivityEntity activity = activityRepository.save(new LotteryActivityEntity(
+                "Concurrent Idempotency Race Test",
+                LotteryActivityEntity.STATUS_ACTIVE,
+                5,
+                now.minus(1, ChronoUnit.HOURS),
+                now.plus(1, ChronoUnit.HOURS)
+        ));
+        prizeRepository.save(new PrizeEntity(activity.getId(), "Voucher", 10, 10, 10_000));
+
+        long userId = 66_666L;
+        String sharedKey = "double-click-race-key-001";
+        int threadCount = 10;
+        ExecutorService pool = Executors.newFixedThreadPool(threadCount);
+        CountDownLatch startGate = new CountDownLatch(1);
+        List<Future<DrawResponse>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threadCount; i++) {
+            futures.add(pool.submit(() -> {
+                startGate.await();
+                return drawCommandService.execute(userId, activity.getId(), 1, sharedKey);
+            }));
+        }
+
+        startGate.countDown();
+        int freshCount = 0;
+        int replayCount = 0;
+        for (Future<DrawResponse> f : futures) {
+            DrawResponse res = f.get(15, TimeUnit.SECONDS);
+            assertEquals(1, res.results().size());
+            assertEquals(4, res.remainingDraws());
+            if (Boolean.TRUE.equals(res.idempotentReplay())) {
+                replayCount++;
+            } else {
+                freshCount++;
+            }
+        }
+        pool.shutdown();
+
+        UserActivityQuotaEntity quota = quotaRepository
+                .findByActivityIdAndUserId(activity.getId(), userId).orElseThrow();
+        assertEquals(1, freshCount, "Exactly 1 request should execute freshly");
+        assertEquals(9, replayCount, "Remaining 9 concurrent duplicates must replay cached result");
+        assertEquals(1, quota.getUsedCount(), "Quota must be decremented exactly once");
+    }
 }

@@ -53,4 +53,3 @@ public class UserEntity {
         return createdAt;
     }
 }
-

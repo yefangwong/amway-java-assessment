@@ -8,4 +8,3 @@ import java.util.List;
 public interface LotteryActivityRepository extends JpaRepository<LotteryActivityEntity, Long> {
     List<LotteryActivityEntity> findByStatusOrderByIdAsc(String status);
 }
-
